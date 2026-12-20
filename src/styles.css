@@ -493,3 +493,8 @@ main.lens-in { animation: lensPage 1s var(--ease-io) backwards; }
   .journey { height: auto; }
   .journey-stage { position: relative; }
 }
+
+
+/* Crédito de desenvolvimento no rodapé */
+.footer-credit a { color: var(--mist); text-decoration: underline; text-decoration-color: rgba(242, 236, 233, .45); text-underline-offset: 4px; transition: color .25s, text-decoration-color .25s; }
+.footer-credit a:hover { color: #fff; text-decoration-color: currentColor; }
