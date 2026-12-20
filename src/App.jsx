@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Route, Routes, Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, MapPin, Phone, Mail, Clock3, ShieldCheck, MessageCircle, Star, Award, Search } from 'lucide-react'
 import { doctor, treatments, reviews, journey } from './data'
-import { Foto, fotoBg, Lines, Label, RotatingWord, StrikeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
+import { Foto, fotoBg, Lines, Label, RotatingWord, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
 import { createField } from './particles'
 
 /* ==================== INÍCIO ==================== */
@@ -72,17 +72,28 @@ function Home() {
         </div>
         <div className="duo-copy">
           <Label>A médica</Label>
-          <h2 className="statement" data-reveal>O objetivo nunca é <StrikeSwap from="mudar" to="realçar" /> você.</h2>
+          <h2 className="statement" data-reveal>O objetivo é valorizar a sua beleza natural, sem mudar quem você é.</h2>
           <p className="fade" data-reveal>Medicina pela PUC-SP Sorocaba, com especialização em Dermatologia, Cirurgia Dermatológica e Medicina Estética.</p>
           <Link className="link fade" data-reveal to="/dra-nathalia">Conhecer a Dra. Nathália</Link>
         </div>
       </section>
 
-      <section className="marquee-wrap" aria-label="Avaliações de pacientes">
-        <div className="marquee"><div className="marquee-track">{[...reviews, ...reviews].map((r, i) => (
-          <figure className="mq-item" key={i} aria-hidden={i >= reviews.length}><blockquote>“{r.quote}”</blockquote><figcaption>{r.author}</figcaption></figure>
-        ))}</div></div>
-        <Link className="link center" to="/avaliacoes">Ler todas as avaliações</Link>
+      <section className="reviews home-reviews" aria-label="Avaliações de pacientes">
+        <div className="reviews-side">
+          <Label>Depoimentos</Label>
+          <h2 className="h-md">A experiência de quem já passou por aqui.</h2>
+          <div className="stars" role="img" aria-label="Avaliações de pacientes">★★★★★</div>
+          <p>Uma relação construída com atenção, cuidado e confiança.</p>
+          <a className="link" href="https://www.google.com/search?q=Dra+Nathalia+Haddad+Sorocaba+avalia%C3%A7%C3%B5es" target="_blank" rel="noreferrer">Ver avaliações no Google</a>
+        </div>
+        <div className="review-grid">
+          {reviews.map((r, i) => (
+            <figure className="review" key={r.author} data-reveal style={{ '--d': i * 0.08 + 's' }}>
+              <blockquote>“{r.quote}”</blockquote>
+              <figcaption><span className="avatar" aria-hidden="true">{r.author[0]}</span>{r.author}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
 
       <CTA />
@@ -334,7 +345,6 @@ export default function App() {
       <main id="conteudo" tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/avaliacoes" element={<Reviews />} />
           <Route path="/tratamentos" element={<Treatments />} />
           <Route path="/como-funciona" element={<HowItWorks />} />
           <Route path="/dra-nathalia" element={<Doctor />} />
