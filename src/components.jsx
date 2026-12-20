@@ -5,7 +5,7 @@ import { fotos } from './fotos'
 import { doctor, treatments } from './data'
 
 export const wa = 'https://wa.me/' + doctor.whatsapp
-export const nav = [['Tratamentos', '/tratamentos'], ['Como funciona', '/como-funciona'], ['Dra. Nathália', '/dra-nathalia'], ['A clínica', '/clinica'], ['Avaliações', '/avaliacoes'], ['Contato', '/contato']]
+export const nav = [['Home', '/'], ['Tratamentos', '/tratamentos'], ['Como funciona', '/como-funciona'], ['Dra. Nathália', '/dra-nathalia'], ['A clínica', '/clinica'], ['Avaliações', '/avaliacoes'], ['Contato', '/contato']]
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /* ---------- Fotos: usa public/fotos/<arquivo>; se não existir, cai na foto de exemplo ---------- */
@@ -232,8 +232,7 @@ export function Header() {
       <div className="menu-mobile" id="menu-mobile" aria-hidden={!open}>
         <TreatmentSearch inline onDone={() => setOpen(false)} />
         <nav aria-label="Menu">
-          <NavLink to="/" end style={{ '--i': 0 }}>Início</NavLink>
-          {nav.map(([label, path], i) => <NavLink key={path} to={path} style={{ '--i': i + 1 }}>{label}</NavLink>)}
+          {nav.map(([label, path], i) => <NavLink key={path} to={path} end={path === '/'} style={{ '--i': i }}>{label}</NavLink>)}
         </nav>
         <a className="btn btn-wa" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
       </div>
@@ -291,6 +290,7 @@ export function Footer() {
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} {doctor.name}</span>
         <span>{doctor.crm} · Responsável técnica</span>
+        <span className="footer-credit">Desenvolvido por <a href="https://df794a41.id-website-5dg.pages.dev/" target="_blank" rel="noopener noreferrer">ID</a></span>
       </div>
     </footer>
   )
