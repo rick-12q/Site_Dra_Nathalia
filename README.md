@@ -20,6 +20,7 @@ npm run preview
 
 - `src/App.jsx`: páginas.
 - `src/components.jsx`: cabeçalho, rodapé, CTA, componente de foto e motor de animações.
+- `src/particles.js`: animação em partículas da página Como funciona.
 - `src/fotos.js`: **todas as fotos do site em um só lugar.**
 - `src/data.js`: conteúdo, tratamentos, avaliações e dados de contato.
 - `src/styles.css`: identidade visual, responsividade e animações.

@@ -5,8 +5,8 @@ Se um arquivo faltar, o site mostra uma foto de exemplo no lugar.
 
 | Arquivo | Onde aparece | Formato ideal |
 |---|---|---|
-| `hero.jpg` | Abertura da Home (a lente que abre) | horizontal, 1800×1200 |
-| `dra-retrato.jpg` | Home e página da Dra. | vertical, 1000×1300 |
+| `hero.jpg` | Textura dentro da palavra “Dermatologia” na abertura (pele, close) | horizontal, 1800×1200 |
+| `dra-retrato.jpg` | Retrato principal da abertura da Home e página da Dra. | vertical, 1000×1300 |
 | `dra-detalhe.jpg` | Home e página da Dra. | vertical, 900×1200 |
 | `clinica-1.jpg` | Clínica, Contato, Home | horizontal, 1400×1000 |
 | `clinica-2.jpg` | Clínica, Home | vertical, 900×1200 |
