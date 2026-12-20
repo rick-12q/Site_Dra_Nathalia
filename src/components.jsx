@@ -5,7 +5,7 @@ import { fotos } from './fotos'
 import { doctor, treatments } from './data'
 
 export const wa = 'https://wa.me/' + doctor.whatsapp
-export const nav = [['Home', '/'], ['Tratamentos', '/tratamentos'], ['Como funciona', '/como-funciona'], ['Dra. Nathália', '/dra-nathalia'], ['A clínica', '/clinica'], ['Avaliações', '/avaliacoes'], ['Contato', '/contato']]
+export const nav = [['Home', '/'], ['Tratamentos', '/tratamentos'], ['Como funciona', '/como-funciona'], ['Dra. Nathália', '/dra-nathalia'], ['A clínica', '/clinica'], ['Contato', '/contato']]
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /* ---------- Fotos: usa public/fotos/<arquivo>; se não existir, cai na foto de exemplo ---------- */
