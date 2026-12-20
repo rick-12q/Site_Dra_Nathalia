@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Route, Routes, Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, MapPin, Phone, Mail, Clock3, ShieldCheck, MessageCircle, Star, Award, Search } from 'lucide-react'
 import { doctor, treatments, reviews, journey } from './data'
-import { Foto, fotoBg, Lines, Label, RotatingWord, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
+import { Foto, fotoBg, Lines, Label, RotatingWord, TypeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
 import { createField } from './particles'
 
 /* ==================== INÍCIO ==================== */
@@ -72,7 +72,7 @@ function Home() {
         </div>
         <div className="duo-copy">
           <Label>A médica</Label>
-          <h2 className="statement" data-reveal>O objetivo é valorizar a sua beleza natural, sem mudar quem você é.</h2>
+          <TypeSwap className="statement" prefix="Sua beleza " from="mudada" to="valorizada." />
           <p className="fade" data-reveal>Medicina pela PUC-SP Sorocaba, com especialização em Dermatologia, Cirurgia Dermatológica e Medicina Estética.</p>
           <Link className="link fade" data-reveal to="/dra-nathalia">Conhecer a Dra. Nathália</Link>
         </div>

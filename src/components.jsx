@@ -57,13 +57,41 @@ export function RotatingWord({ words, interval = 2400 }) {
   )
 }
 
-/* ---------- Riscar e trocar ---------- */
-export function StrikeSwap({ from, to }) {
+/* ---------- Escrita animada com riscar e trocar ----------
+   Digita o início, escreve a palavra errada, risca, apaga e escreve a certa. */
+export function TypeSwap({ prefix, from, to, className = '' }) {
+  const ref = useRef(null)
+  const [st, setSt] = useState({ pre: '', old: '', neu: '', strike: false, done: false })
+  useEffect(() => {
+    const final = { pre: prefix, old: '', neu: to, strike: false, done: true }
+    if (reduced()) { setSt(final); return }
+    let timers = [], started = false
+    const at = (ms, fn) => timers.push(setTimeout(fn, ms))
+    const run = () => {
+      let t = 250
+      for (let i = 1; i <= prefix.length; i++) at(t += 55, () => setSt(s => ({ ...s, pre: prefix.slice(0, i) })))
+      for (let i = 1; i <= from.length; i++) at(t += 70, () => setSt(s => ({ ...s, old: from.slice(0, i) })))
+      at(t += 450, () => setSt(s => ({ ...s, strike: true })))
+      t += 750
+      for (let i = from.length - 1; i >= 0; i--) at(t += 35, () => setSt(s => ({ ...s, old: from.slice(0, i), strike: i > 0 })))
+      t += 200
+      for (let i = 1; i <= to.length; i++) at(t += 65, () => setSt(s => ({ ...s, neu: to.slice(0, i) })))
+      at(t += 900, () => setSt(s => ({ ...s, done: true })))
+    }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !started) { started = true; run(); io.disconnect() } }, { threshold: 0.6 })
+    io.observe(ref.current)
+    return () => { timers.forEach(clearTimeout); io.disconnect() }
+  }, [prefix, from, to])
   return (
-    <span className="swap" aria-label={to}>
-      <span className="swap-old" aria-hidden="true">{from}</span>
-      <span className="swap-new" aria-hidden="true">{to}</span>
-    </span>
+    <h2 ref={ref} className={'typeswap ' + className} aria-label={prefix + to}>
+      <span className="ts-ghost" aria-hidden="true">{prefix}{to.length > from.length ? to : from}</span>
+      <span className="ts-live" aria-hidden="true">
+        {st.pre}
+        {st.old && <span className={'ts-old' + (st.strike ? ' is-struck' : '')}>{st.old}</span>}
+        {st.neu && <span className="ts-new">{st.neu}</span>}
+        <span className={'ts-caret' + (st.done ? ' is-done' : '')} />
+      </span>
+    </h2>
   )
 }
 

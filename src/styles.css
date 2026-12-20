@@ -234,15 +234,18 @@ main.lens-in { animation: lensPage 1s var(--ease-io) backwards; }
 .duo-b { right: 0; top: 8%; width: 35%; height: 42%; }
 .duo-c { right: 10%; bottom: 0; width: 32%; height: 38%; border-radius: 999px !important; }
 .statement { font-size: clamp(40px, 4.8vw, 80px); line-height: 1.02; letter-spacing: -.045em; margin-bottom: 30px; }
-.swap { display: inline-flex; vertical-align: baseline; white-space: nowrap; }
-.swap-old { position: relative; display: inline-block; max-width: 5em; color: var(--muted); transition: max-width .7s var(--ease-io) 1.5s, opacity .4s 1.5s; }
-.swap-old::after { content: ''; position: absolute; left: -3%; right: -3%; top: 54%; height: .07em; border-radius: 1em; background: var(--berry); transform: scaleX(0); transform-origin: left; transition: transform .55s var(--ease-io) .7s; }
-.statement.is-in .swap-old::after { transform: scaleX(1); }
-.statement.is-in .swap-old { max-width: 0; opacity: 0; overflow: hidden; }
-.swap-new { display: inline-block; max-width: 0; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; opacity: 0; transform: translateY(.35em); font-weight: 520;
-  background: linear-gradient(90deg, var(--berry), var(--rose), var(--nude), var(--rose), var(--berry)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: flow 7s linear infinite;
-  transition: max-width .8s var(--ease-io) 1.6s, opacity .5s 1.8s, transform .8s var(--ease-out) 1.8s; }
-.statement.is-in .swap-new { max-width: 5em; opacity: 1; transform: none; }
+.typeswap { display: grid; }
+.ts-ghost, .ts-live { grid-area: 1 / 1; }
+.ts-ghost { visibility: hidden; }
+.ts-old { position: relative; color: var(--muted); }
+.ts-old::after { content: ''; position: absolute; left: -2%; right: -2%; top: 54%; height: .07em; border-radius: 1em; background: var(--berry); transform: scaleX(0); transform-origin: left; transition: transform .5s var(--ease-io); }
+.ts-old.is-struck::after { transform: scaleX(1); }
+.ts-new { font-weight: 520; padding-bottom: .1em;
+  background: linear-gradient(90deg, var(--berry), var(--rose), var(--nude), var(--rose), var(--berry)); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: flow 7s linear infinite; }
+.ts-caret { display: inline-block; width: .06em; height: .85em; margin-left: .04em; vertical-align: -.08em; border-radius: 1em; background: var(--berry); animation: caret 1s steps(1) infinite; }
+.ts-caret.is-done { animation: caret 1s steps(1) 3, caretOut .4s 3s forwards; }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes caretOut { to { opacity: 0; } }
 @keyframes flow { to { background-position: 300% 0; } }
 .duo-copy > p { max-width: 44ch; color: var(--muted); margin-bottom: 20px; }
 .credential { display: flex; align-items: center; gap: 10px; font-size: 15px; }
