@@ -26,6 +26,8 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Build website
         run: npm run build
       - name: SPA fallback for React Router
