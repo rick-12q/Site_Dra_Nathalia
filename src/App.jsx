@@ -1,32 +1,249 @@
-import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation, Link } from 'react-router-dom'
-import { ArrowDown, ArrowRight, ArrowUpRight, Instagram, Menu, X, Sparkles, ShieldCheck, Clock3, MapPin, Phone, Mail, Quote, ChevronDown } from 'lucide-react'
-import { doctor, treatments, reviews, clinicImages } from './data'
+import { useState } from 'react'
+import { Route, Routes, Link } from 'react-router-dom'
+import { ArrowUpRight, ArrowLeft, ArrowRight, MapPin, Phone, Mail, Clock3, ShieldCheck } from 'lucide-react'
+import { doctor, treatments, reviews } from './data'
+import { Foto, Lines, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa } from './components'
 
-const photo = 'https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=1600&q=90'
-const wa = 'https://wa.me/' + doctor.whatsapp
-const nav = [['Home','/'],['Avaliações','/avaliacoes'],['Tratamentos','/tratamentos'],['Dra. Nathália','/dra-nathalia'],['A clínica','/clinica'],['Contato','/contato']]
-function Header(){
- const [open,setOpen]=useState(false); const location=useLocation()
- useEffect(()=>setOpen(false),[location])
- return <header className="header"><Link to="/" className="brand"><span className="brand-mark">NH</span><span><b>NATHÁLIA HADDAD</b><small>DERMATOLOGIA & ESTÉTICA</small></span></Link>
- <button className="menu-toggle" onClick={()=>setOpen(!open)} aria-label="Abrir menu">{open?<X/>:<Menu/>}</button>
- <nav className={open?'nav nav-open':'nav'}>{nav.map(([label,path])=><NavLink key={path} to={path} end={path==='/'}>{label}</NavLink>)}<a className="nav-cta" href={wa} target="_blank" rel="noreferrer">Agendar consulta <ArrowUpRight size={15}/></a></nav></header>
+/* ==================== INÍCIO (curta, mais imagem que texto) ==================== */
+function Home() {
+  return (
+    <>
+      {/* Lente que se abre com a rolagem */}
+      <section className="lens-hero" data-sticky>
+        <div className="lens-stage">
+          <div className="lens-frame"><div className="lens"><Foto slot="hero" eager sizes="100vw" /></div></div>
+          <div className="lens-copy">
+            <Lines as="h1" lines={['Pele que', 'continua', 'sendo sua.']} className="display" />
+            <p className="lens-sub fade" data-reveal style={{ '--d': '.5s' }}>Dermatologia clínica e estética em Sorocaba, com {doctor.name}.</p>
+            <div className="lens-actions fade" data-reveal style={{ '--d': '.65s' }}>
+              <a className="btn" href={wa} target="_blank" rel="noreferrer"><span>Agendar consulta</span><ArrowUpRight size={17} aria-hidden="true" /></a>
+              <Link className="link" to="/tratamentos">Ver tratamentos</Link>
+            </div>
+          </div>
+          <span className="lens-hint" aria-hidden="true">role para abrir</span>
+        </div>
+      </section>
+
+      {/* Faixa de tratamentos: só imagem e nome */}
+      <TreatmentRail />
+
+      {/* Colagem da médica */}
+      <section className="duo">
+        <div className="duo-photos">
+          <div className="duo-a clip" data-reveal><div data-speed="-0.25" className="par"><Foto slot="draRetrato" sizes="(max-width: 800px) 70vw, 34vw" /></div></div>
+          <div className="duo-b clip" data-reveal style={{ '--d': '.15s' }}><div data-speed="0.35" className="par"><Foto slot="draDetalhe" sizes="(max-width: 800px) 45vw, 20vw" /></div></div>
+          <div className="duo-c clip" data-reveal style={{ '--d': '.3s' }}><div data-speed="0.15" className="par"><Foto slot="clinica2" sizes="(max-width: 800px) 40vw, 16vw" /></div></div>
+        </div>
+        <div className="duo-copy">
+          <Lines lines={['Atendimento', 'minucioso,', 'sem pressa.']} />
+          <p className="fade" data-reveal>Medicina pela PUC-SP Sorocaba, com especialização em Dermatologia, Cirurgia Dermatológica e Medicina Estética.</p>
+          <p className="credential fade" data-reveal><ShieldCheck size={18} aria-hidden="true" /> {doctor.crm} · Membro titular da SBDCC</p>
+          <Link className="link fade" data-reveal to="/dra-nathalia">Conhecer a Dra. Nathália</Link>
+        </div>
+      </section>
+
+      {/* Depoimentos correndo */}
+      <section className="marquee-wrap" aria-label="Avaliações de pacientes">
+        <div className="marquee"><div className="marquee-track">{[...reviews, ...reviews].map((r, i) => (
+          <figure className="mq-item" key={i} aria-hidden={i >= reviews.length}><blockquote>“{r.quote}”</blockquote><figcaption>{r.author}</figcaption></figure>
+        ))}</div></div>
+        <Link className="link center" to="/avaliacoes">Ler todas as avaliações</Link>
+      </section>
+
+      <CTA />
+    </>
+  )
 }
-function Footer(){return <footer className="footer"><div className="footer-top"><div><Link to="/" className="brand brand-light"><span className="brand-mark">NH</span><span><b>NATHÁLIA HADDAD</b><small>DERMATOLOGIA & ESTÉTICA</small></span></Link><p>Ciência, precisão e sensibilidade em cada cuidado.</p></div><div><small className="eyebrow">EXPLORE</small>{nav.slice(1).map(([n,p])=><Link key={p} to={p}>{n}</Link>)}</div><div><small className="eyebrow">FALE CONOSCO</small><a href={wa}>{doctor.phone}</a><a href={'mailto:'+doctor.email}>{doctor.email}</a><span>{doctor.address}</span><a href="https://instagram.com/dranathaliahaddad" target="_blank" rel="noreferrer"><Instagram size={15}/> Instagram</a></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Dra. Nathália Haddad. Todos os direitos reservados.</span><span>{doctor.crm} · Sorocaba, SP</span></div></footer>}
-function CTA({title='Seu cuidado começa com uma conversa.',text='Agende sua consulta e descubra um plano pensado para você.'}){return <section className="cta-band"><div><span className="eyebrow">UM CONVITE AO CUIDADO</span><h2>{title}</h2><p>{text}</p></div><a className="button button-light" href={wa} target="_blank" rel="noreferrer">Agendar pelo WhatsApp <ArrowUpRight size={17}/></a></section>}
-function PageIntro({tag,title,desc}){return <section className="page-intro"><span className="eyebrow">{tag}</span><h1>{title}</h1><p>{desc}</p></section>}
-function Home(){return <><section className="hero"><div className="hero-image" style={{backgroundImage:'url('+photo+')'}}/><div className="hero-shade"/><div className="hero-content"><span className="eyebrow eyebrow-light"><i/> DERMATOLOGIA · SOROCABA</span><h1>A sua beleza<br/> merece <em>cuidado.</em></h1><p>Medicina, tecnologia e um olhar atento à sua individualidade. Um cuidado que respeita quem você é.</p><div className="hero-actions"><a className="button button-light" href={wa} target="_blank" rel="noreferrer">Agende sua consulta <ArrowUpRight size={17}/></a><Link className="text-link light-link" to="/dra-nathalia">Conheça a Dra. Nathália <ArrowRight size={16}/></Link></div></div><div className="hero-note"><span>01 / 06</span><span>BELEZA COM NATURALIDADE</span><ArrowDown size={17}/></div><div className="hero-glass"><Sparkles size={17}/><span>Ciência e sensibilidade<br/><b>em equilíbrio.</b></span></div></section>
- <section className="intro-section section-wrap"><div className="intro-side"><span className="eyebrow">01 — NOSSA ESSÊNCIA</span><span className="vertical-note">CUIDADO INDIVIDUALIZADO</span></div><div className="intro-copy"><h2>O melhor resultado é aquele que <em>continua sendo você.</em></h2><p>Cada pele conta uma história. Por isso, o cuidado começa com escuta, avaliação criteriosa e escolhas conscientes. A técnica acompanha a sua beleza — nunca o contrário.</p><Link className="under-link" to="/dra-nathalia">Conheça minha abordagem <ArrowUpRight size={16}/></Link></div><div className="intro-photo"><img src="https://images.unsplash.com/photo-1616394584738-fc6e612e71b9?auto=format&fit=crop&w=900&q=85" alt="Ambiente de cuidado dermatológico"/><span className="photo-caption">CUIDADO EM CADA DETALHE</span></div></section>
- <section className="treatments-section"><div className="section-wrap"><div className="section-heading"><div><span className="eyebrow">02 — POSSIBILIDADES DE CUIDADO</span><h2>Tratamentos com<br/><em>intenção e propósito.</em></h2></div><Link className="under-link" to="/tratamentos">Ver todos os tratamentos <ArrowUpRight size={16}/></Link></div><div className="treatment-grid">{treatments.slice(0,3).map((t,i)=><TreatmentCard key={t.title} item={t} index={i}/>)}</div></div></section>
- <section className="quote-section"><div className="quote-orb">NH</div><span className="eyebrow eyebrow-light">03 — UM OLHAR SOBRE A BELEZA</span><blockquote>“A beleza não está em mudar quem você é. Está em revelar, com cuidado, o que faz de você única.”</blockquote><Link className="text-link light-link" to="/avaliacoes">O que dizem nossas pacientes <ArrowRight size={16}/></Link></section>
- <section className="doctor-preview section-wrap"><div className="doctor-photo"><img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1000&q=85" alt="Retrato profissional de médica"/></div><div className="doctor-copy"><span className="eyebrow">04 — CONHEÇA A MÉDICA</span><h2>Ciência no olhar.<br/><em>Humanidade no cuidar.</em></h2><p>Com formação em medicina, dermatologia e estética, a Dra. Nathália une conhecimento técnico e sensibilidade para construir jornadas de cuidado individualizadas.</p><div className="credential"><ShieldCheck size={19}/><span>{doctor.crm}<br/><small>Membro titular da SBDCC e do CILAD</small></span></div><Link className="under-link" to="/dra-nathalia">Minha trajetória <ArrowUpRight size={16}/></Link></div></section>
- <CTA title="Vamos conversar sobre o seu cuidado?"/> </>}
-function TreatmentCard({item,index}){return <Link to="/tratamentos" className="treatment-card"><div className="treatment-image"><img src={item.image} alt={item.title}/><span>0{index+1}</span><div className="glass-arrow"><ArrowUpRight/></div></div><div className="treatment-meta">{item.category}</div><h3>{item.title}</h3><p>{item.text}</p></Link>}
-function Treatments(){return <><PageIntro tag="CUIDADO PERSONALIZADO" title={<>Tratamentos que respeitam<br/><em>a sua individualidade.</em></>} desc="Tecnologia, conhecimento médico e escolhas criteriosas para cuidar da saúde e da beleza da sua pele."/><section className="section-wrap listing-section"><div className="listing-top"><span>CONHEÇA AS POSSIBILIDADES</span><span>06 CUIDADOS</span></div><div className="treatment-grid treatment-grid-full">{treatments.map((t,i)=><TreatmentCard key={t.title} item={t} index={i}/>)}</div><p className="disclaimer">Os tratamentos são indicados após avaliação médica individual. Resultados e indicações variam de pessoa para pessoa.</p></section><CTA/></>}
-function Reviews(){return <><PageIntro tag="EXPERIÊNCIAS REAIS" title={<>Cuidado que se sente.<br/><em>Confiança que se constrói.</em></>} desc="Cada experiência é única. É uma alegria fazer parte de histórias de cuidado, autoestima e bem-estar."/><section className="section-wrap reviews-section"><div className="review-summary"><span className="eyebrow">A VOZ DE QUEM CONFIA</span><div className="stars">★★★★★</div><h2>Uma relação construída com atenção e confiança.</h2><p>Avaliações públicas compartilhadas por pacientes.</p><a className="under-link" href="https://www.google.com/search?q=Dra+Nathalia+Haddad+Sorocaba+avalia%C3%A7%C3%B5es" target="_blank" rel="noreferrer">Ver avaliações no Google <ArrowUpRight size={16}/></a></div><div className="review-grid">{reviews.map((r,i)=><article className="review-card" key={r.author}><Quote size={22}/><div className="stars">★★★★★</div><p>“{r.quote}”</p><div className="review-author"><span>0{i+1}</span><b>{r.author}</b><small>Paciente</small></div></article>)}</div></section><CTA title="Sua experiência pode começar aqui."/></>}
-function Doctor(){return <><PageIntro tag="A MÉDICA" title={<>Dra. Nathália<br/><em>Haddad.</em></>} desc="Dermatologia e estética com precisão médica, escuta atenta e cuidado de verdade."/><section className="section-wrap profile-section"><div className="profile-image"><img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=1200&q=90" alt="Retrato profissional"/></div><div className="profile-copy"><span className="eyebrow">MEDICINA COM PROPÓSITO</span><h2>Conhecimento que acolhe. Técnica que <em>respeita.</em></h2><p>Para a Dra. Nathália, cuidar da estética é também cuidar da autoestima. Seu trabalho une ciência, técnica e sensibilidade, com atendimento minucioso e sem pressa.</p><p>Formada em Medicina pela PUC-SP Sorocaba, com especialização em Dermatologia, Cirurgia Dermatológica e Medicina Estética pelo Instituto BWS.</p><div className="profile-facts"><div><b>PUC-SP</b><small>Medicina · Sorocaba</small></div><div><b>SBDCC</b><small>Membro titular</small></div><div><b>CILAD</b><small>Membro</small></div></div><span className="credential"><ShieldCheck size={18}/>{doctor.crm}</span></div></section><section className="manifesto"><span className="eyebrow">MINHA FILOSOFIA</span><h2>Beleza é consequência<br/>de <em>cuidado.</em></h2><p>É medicina e estética caminhando juntas. É o seu tempo respeitado, do diagnóstico ao acompanhamento. É você, na sua melhor versão — sem deixar de ser você.</p></section><CTA/></>}
-function Clinic(){return <><PageIntro tag="NOSSO ESPAÇO" title={<>Um espaço pensado<br/><em>para você.</em></>} desc="Um ambiente acolhedor, discreto e equipado para que cada etapa do seu cuidado seja vivida com tranquilidade."/><section className="section-wrap clinic-section"><div className="clinic-mosaic"><img className="clinic-main" src={clinicImages[0]} alt="Ambiente de clínica"/><img src={clinicImages[1]} alt="Detalhe do espaço"/><img src={clinicImages[2]} alt="Ambiente de atendimento"/></div><div className="clinic-copy"><span className="eyebrow">CAMPOLIM · SOROCABA</span><h2>Conforto em cada detalhe. <em>Excelência em cada cuidado.</em></h2><p>Da recepção ao atendimento, cada detalhe do espaço foi pensado para receber você com privacidade, conforto e atenção.</p><div className="clinic-detail"><MapPin/><span>{doctor.address}</span></div><div className="clinic-detail"><Clock3/><span>Segunda a sexta, das 8h às 18h<br/><small>Confirme a disponibilidade ao agendar.</small></span></div><a className="under-link" href="https://www.google.com/maps/search/?api=1&query=Av.+Antônio+Carlos+Comitre+525+Sorocaba" target="_blank" rel="noreferrer">Como chegar <ArrowUpRight size={16}/></a></div></section><CTA title="Será um prazer receber você."/></>}
-function Contact(){return <><PageIntro tag="ESTAMOS AQUI" title={<>Vamos começar<br/><em>por uma conversa?</em></>} desc="Entre em contato para agendar sua consulta ou esclarecer dúvidas sobre o atendimento."/><section className="section-wrap contact-section"><div className="contact-card"><span className="eyebrow">AGENDE SEU HORÁRIO</span><h2>Seu próximo passo começa <em>aqui.</em></h2><p>Fale diretamente com nossa equipe pelo WhatsApp. Será um prazer orientar você.</p><a className="button button-dark" href={wa} target="_blank" rel="noreferrer">Conversar pelo WhatsApp <ArrowUpRight size={17}/></a><div className="contact-lines"><div><Phone/><span>{doctor.phone}<br/>(15) 3211.4927</span></div><div><Mail/><span>{doctor.email}</span></div><div><MapPin/><span>{doctor.address}</span></div><div><Clock3/><span>Segunda a sexta · 8h às 18h</span></div></div></div><div className="contact-image"><img src={clinicImages[0]} alt="Clínica Dra. Nathália Haddad"/><div className="glass-contact"><span className="eyebrow">LOCALIZAÇÃO</span><b>Edifício Crystal Plaza</b><small>Campolim · Sorocaba / SP</small></div></div></section><div className="map-panel"><iframe title="Localização da clínica" src="https://www.google.com/maps?q=Av.+Antônio+Carlos+Comitre,+525,+Sorocaba,+SP&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade"/></div></>}
-function ScrollTop(){const {pathname}=useLocation();useEffect(()=>{window.scrollTo({top:0,behavior:'instant'})},[pathname]);return null}
-export default function App(){return <><ScrollTop/><Header/><main><Routes><Route path="/" element={<Home/>}/><Route path="/avaliacoes" element={<Reviews/>}/><Route path="/tratamentos" element={<Treatments/>}/><Route path="/dra-nathalia" element={<Doctor/>}/><Route path="/clinica" element={<Clinic/>}/><Route path="/contato" element={<Contact/>}/><Route path="*" element={<Home/>}/></Routes></main><Footer/><a className="floating-whatsapp" href={wa} target="_blank" rel="noreferrer" aria-label="Agendar pelo WhatsApp"> <Phone size={19}/></a></>}
+
+function TreatmentRail() {
+  const scroll = dir => {
+    const el = document.getElementById('rail')
+    el && el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' })
+  }
+  return (
+    <section className="rail-section" aria-labelledby="rail-title">
+      <div className="rail-head">
+        <Lines lines={['O que cuidamos']} className="h-md" />
+        <div className="rail-nav">
+          <button onClick={() => scroll(-1)} aria-label="Tratamentos anteriores"><ArrowLeft size={20} /></button>
+          <button onClick={() => scroll(1)} aria-label="Próximos tratamentos"><ArrowRight size={20} /></button>
+        </div>
+      </div>
+      <h2 id="rail-title" className="sr-only">Tratamentos</h2>
+      <ul className="rail" id="rail">
+        {treatments.map((t, i) => (
+          <li key={t.title} className="rail-item clip" data-reveal style={{ '--d': i * 0.08 + 's' }}>
+            <Link to="/tratamentos" className="rail-card">
+              <Foto slot={t.foto} sizes="(max-width: 700px) 72vw, 26vw" />
+              <span className="rail-tag">{t.category}</span>
+              <span className="rail-title">{t.title}<ArrowUpRight size={20} aria-hidden="true" /></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/* ==================== Cabeçalho das páginas internas ==================== */
+function PageIntro({ title, desc, foto }) {
+  return (
+    <section className="intro">
+      <Lines as="h1" lines={title} className="display-sm" />
+      <p className="intro-desc fade" data-reveal style={{ '--d': '.35s' }}>{desc}</p>
+      {foto && <div className="intro-photo wipe" data-reveal style={{ '--d': '.2s' }}><div data-speed="0.2" className="par"><Foto slot={foto} eager sizes="100vw" /></div></div>}
+    </section>
+  )
+}
+
+/* ==================== TRATAMENTOS: lista grande com prévia que segue o cursor ==================== */
+function Treatments() {
+  const [active, setActive] = useState(-1)
+  const [pos, setPos] = useState({ x: 0, y: 0 })
+  return (
+    <>
+      <PageIntro title={['Tratamentos', 'para a sua pele']} desc="Cada indicação nasce de uma avaliação médica individual. Aqui está o que oferecemos." />
+      <section className="t-list" onPointerMove={e => setPos({ x: e.clientX, y: e.clientY })} onPointerLeave={() => setActive(-1)}>
+        {treatments.map((t, i) => (
+          <article className="t-row" key={t.title} data-reveal style={{ '--d': i * 0.06 + 's' }} onPointerEnter={() => setActive(i)}>
+            <div className="t-thumb"><Foto slot={t.foto} sizes="(max-width: 800px) 100vw, 1px" /></div>
+            <span className="t-cat">{t.category}</span>
+            <h2 className="t-title">{t.title}</h2>
+            <p className="t-text">{t.text}</p>
+            <a className="t-go" href={wa} target="_blank" rel="noreferrer" aria-label={'Agendar avaliação para ' + t.title}><ArrowUpRight size={22} /></a>
+          </article>
+        ))}
+        <div className={'t-preview' + (active >= 0 ? ' is-on' : '')} style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }} aria-hidden="true">
+          {treatments.map((t, i) => <div key={t.title} className={'t-prev-img' + (i === active ? ' is-active' : '')}><Foto slot={t.foto} sizes="300px" /></div>)}
+        </div>
+      </section>
+      <p className="disclaimer">Os tratamentos são indicados após avaliação médica individual. Resultados e indicações variam de pessoa para pessoa.</p>
+      <CTA title={['Não sabe por onde', 'começar?']} text="Tudo bem. A consulta existe para isso: entender sua pele antes de qualquer indicação." />
+    </>
+  )
+}
+
+/* ==================== AVALIAÇÕES ==================== */
+function Reviews() {
+  return (
+    <>
+      <PageIntro title={['O que dizem', 'nossas pacientes']} desc="Avaliações públicas compartilhadas por pacientes da clínica." foto="clinica1" />
+      <section className="reviews">
+        <div className="reviews-side">
+          <div className="stars" role="img" aria-label="Nota 5 de 5">★★★★★</div>
+          <p>Uma relação construída com atenção e confiança.</p>
+          <a className="link" href="https://www.google.com/search?q=Dra+Nathalia+Haddad+Sorocaba+avalia%C3%A7%C3%B5es" target="_blank" rel="noreferrer">Ver no Google</a>
+        </div>
+        <div className="review-grid">
+          {reviews.map((r, i) => (
+            <figure className="review" key={r.author} data-reveal style={{ '--d': i * 0.08 + 's' }}>
+              <blockquote>“{r.quote}”</blockquote>
+              <figcaption><span className="avatar" aria-hidden="true">{r.author[0]}</span>{r.author}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+      <CTA title={['Sua história', 'começa aqui.']} />
+    </>
+  )
+}
+
+/* ==================== DRA. NATHÁLIA ==================== */
+function Doctor() {
+  return (
+    <>
+      <section className="profile">
+        <div className="profile-photo clip" data-reveal><div data-speed="-0.15" className="par"><Foto slot="draRetrato" eager sizes="(max-width: 900px) 100vw, 45vw" /></div></div>
+        <div className="profile-copy">
+          <Lines as="h1" lines={['Dra. Nathália', 'Haddad']} className="display-sm" />
+          <p className="lead fade" data-reveal style={{ '--d': '.3s' }}>Para a Dra. Nathália, cuidar da estética é também cuidar da autoestima. Seu trabalho une ciência, técnica e sensibilidade, com atendimento minucioso e sem pressa.</p>
+          <p className="fade" data-reveal style={{ '--d': '.4s' }}>Formada em Medicina pela PUC-SP Sorocaba, com especialização em Dermatologia, Cirurgia Dermatológica e Medicina Estética pelo Instituto BWS.</p>
+          <dl className="facts">
+            <div data-reveal style={{ '--d': '.45s' }}><dt>PUC-SP</dt><dd>Medicina, Sorocaba</dd></div>
+            <div data-reveal style={{ '--d': '.55s' }}><dt>SBDCC</dt><dd>Membro titular</dd></div>
+            <div data-reveal style={{ '--d': '.65s' }}><dt>CILAD</dt><dd>Membro</dd></div>
+          </dl>
+          <p className="credential"><ShieldCheck size={18} aria-hidden="true" /> {doctor.crm}</p>
+        </div>
+      </section>
+      <section className="manifesto">
+        <ScrollWords text="Beleza é consequência de cuidado. É medicina e estética caminhando juntas, o seu tempo respeitado do diagnóstico ao acompanhamento. É você, na sua melhor versão, sem deixar de ser você." />
+      </section>
+      <section className="pair">
+        <div className="clip" data-reveal><div data-speed="0.2" className="par"><Foto slot="draDetalhe" sizes="(max-width: 800px) 100vw, 50vw" /></div></div>
+        <div className="clip" data-reveal style={{ '--d': '.15s' }}><div data-speed="-0.2" className="par"><Foto slot="clinica2" sizes="(max-width: 800px) 100vw, 50vw" /></div></div>
+      </section>
+      <CTA />
+    </>
+  )
+}
+
+/* ==================== A CLÍNICA ==================== */
+function Clinic() {
+  return (
+    <>
+      <PageIntro title={['Um espaço', 'pensado para você']} desc="Acolhedor, discreto e equipado para que cada etapa do cuidado aconteça com tranquilidade." foto="clinica1" />
+      <section className="clinic">
+        <div className="clinic-photos">
+          <div className="clip" data-reveal><div data-speed="-0.2" className="par"><Foto slot="clinica2" sizes="(max-width: 800px) 100vw, 30vw" /></div></div>
+          <div className="clip" data-reveal style={{ '--d': '.15s' }}><div data-speed="0.25" className="par"><Foto slot="clinica3" sizes="(max-width: 800px) 100vw, 30vw" /></div></div>
+        </div>
+        <div className="clinic-copy">
+          <Lines lines={['Edifício Crystal Plaza,', 'Campolim']} className="h-md" />
+          <ul className="details">
+            <li data-reveal><MapPin aria-hidden="true" /><span>{doctor.address}</span></li>
+            <li data-reveal style={{ '--d': '.1s' }}><Clock3 aria-hidden="true" /><span>{doctor.hours}<small>Confirme a disponibilidade ao agendar.</small></span></li>
+          </ul>
+          <a className="link" href="https://www.google.com/maps/search/?api=1&query=Av.+Antônio+Carlos+Comitre+525+Sorocaba" target="_blank" rel="noreferrer">Como chegar</a>
+        </div>
+      </section>
+      <CTA title={['Será um prazer', 'receber você.']} />
+    </>
+  )
+}
+
+/* ==================== CONTATO ==================== */
+function Contact() {
+  return (
+    <>
+      <PageIntro title={['Vamos começar', 'por uma conversa?']} desc="Fale com a equipe para agendar sua consulta ou tirar dúvidas sobre o atendimento." />
+      <section className="contact">
+        <div className="contact-card" data-reveal>
+          <a className="btn btn-big" href={wa} target="_blank" rel="noreferrer"><span>Conversar pelo WhatsApp</span><ArrowUpRight size={20} aria-hidden="true" /></a>
+          <ul className="details">
+            <li><Phone aria-hidden="true" /><span><a href={'tel:+55' + doctor.phone.replace(/\D/g, '')}>{doctor.phone}</a><br /><a href={'tel:+55' + doctor.phone2.replace(/\D/g, '')}>{doctor.phone2}</a></span></li>
+            <li><Mail aria-hidden="true" /><a href={'mailto:' + doctor.email}>{doctor.email}</a></li>
+            <li><MapPin aria-hidden="true" /><span>{doctor.address}</span></li>
+            <li><Clock3 aria-hidden="true" /><span>{doctor.hours}</span></li>
+          </ul>
+        </div>
+        <div className="contact-photo clip" data-reveal style={{ '--d': '.15s' }}><Foto slot="clinica1" sizes="(max-width: 900px) 100vw, 50vw" /></div>
+      </section>
+      <div className="map"><iframe title="Mapa: localização da clínica" src="https://www.google.com/maps?q=Av.+Antônio+Carlos+Comitre,+525,+Sorocaba,+SP&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /></div>
+    </>
+  )
+}
+
+export default function App() {
+  useMotion()
+  usePageLens()
+  return (
+    <>
+      <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+      <Header />
+      <main id="conteudo" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/avaliacoes" element={<Reviews />} />
+          <Route path="/tratamentos" element={<Treatments />} />
+          <Route path="/dra-nathalia" element={<Doctor />} />
+          <Route path="/clinica" element={<Clinic />} />
+          <Route path="/contato" element={<Contact />} />
+          <Route path="*" element={<Home />} />
+        </Routes>
+      </main>
+      <Footer />
+      <FloatingWhatsApp />
+    </>
+  )
+}
