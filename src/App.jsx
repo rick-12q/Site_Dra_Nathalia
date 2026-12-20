@@ -11,7 +11,6 @@ function Home() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <p className="chip"><span className="dot" aria-hidden="true" />Dermatologista em Sorocaba · {doctor.crm}</p>
           <h1 className="hero-title">
             <span className="hero-name">Dra. Nathália Haddad</span>
             <span className="mask-word" style={{ backgroundImage: `linear-gradient(120deg, rgba(43,30,27,.42), rgba(125,46,63,.3)), ${fotoBg('hero')}` }}>Dermatologia</span>
