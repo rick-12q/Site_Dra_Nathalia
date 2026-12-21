@@ -243,7 +243,9 @@ main.lens-in { animation: lensPage 1s var(--ease-io) backwards; }
 .h-card-foot small { font-size: 13px; color: rgba(242, 236, 233, .75); }
 .h-sheen { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, .28) 50%, transparent 62%); transform: translateX(-130%); animation: sheen 6.5s ease-in-out 2.6s infinite; opacity: calc(1 - var(--e2) * 4); }
 @keyframes sheen { 0%, 62% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
-.h-back { transform: rotateY(180deg); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 14px; padding: 22px; background: radial-gradient(circle at 25% 15%, var(--rose), var(--berry) 50%, #3d1520); }
+.h-card:not(.show-back) .h-back, .h-card.show-back .h-front { pointer-events: none; }
+.h-card.show-back .h-back { z-index: 2; }
+.h-back { transform: rotateY(180deg) translateZ(1px); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 14px; padding: 22px; background: radial-gradient(circle at 25% 15%, var(--rose), var(--berry) 50%, #3d1520); }
 .h-back .h-chip { position: absolute; top: 16px; left: 16px; }
 .h-back-title { font: 300 clamp(30px, 2.6vw, 40px)/1 var(--display); letter-spacing: -.035em; }
 .h-back-text { font-size: 15px; color: rgba(242, 236, 233, .82); max-width: 26ch; }

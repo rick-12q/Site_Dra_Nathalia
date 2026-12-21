@@ -11,6 +11,8 @@ function Hero() {
   const panel = useRef(null)
   const card = useRef(null)
   const [flipped, setFlipped] = useState(false)
+  const [scrollBack, setScrollBack] = useState(false) // o card virou pela rolagem?
+  useEffect(() => setFlipped(false), [scrollBack]) // a rolagem manda de novo quando muda o lado
 
   useEffect(() => {
     const el = stage.current, pn = panel.current, cd = card.current
@@ -28,18 +30,20 @@ function Hero() {
     }
     const tick = () => {
       raf = 0
-      if (rm) { el.style.setProperty('--p', 0); return }
+      if (rm) { el.style.setProperty('--p', 0); setScrollBack(false); return }
       if (!desk.matches) {
         // celular: o card endireita ao entrar e vira sozinho ao passar do meio da tela
         el.style.setProperty('--p', 0)
         const c = cd.getBoundingClientRect(), vh = window.innerHeight
         const q = Math.min(1, Math.max(0, (vh - c.top) / (vh + c.height)))
         cd.style.setProperty('--q', q.toFixed(4))
+        setScrollBack((q - .5) / .16 > .5)
         return
       }
       const r = el.getBoundingClientRect()
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)))
       el.style.setProperty('--p', p.toFixed(4))
+      setScrollBack((p - .42) / .38 > .5)
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
     const resize = () => { measure(); on() }
@@ -83,12 +87,12 @@ function Hero() {
             <p className="h-note">Dermatologia clínica, estética e cirúrgica, com atendimento minucioso e sem pressa.</p>
           </div>
           <div className="h-slot">
-            <div className={'h-card' + (flipped ? ' is-flipped' : '')} ref={card}>
+            <div className={'h-card' + (flipped ? ' is-flipped' : '') + (flipped !== scrollBack ? ' show-back' : '')} ref={card}>
               <div className="h-card-in">
                 <div className="h-face h-front">
                   <Foto slot="draRetrato" eager />
                   <div className="h-card-top"><span className="h-chip">Dermatologista</span>
-                    <button className="h-flip" onClick={() => setFlipped(f => !f)} aria-label="Ver como agendar"><ArrowUpRight size={18} /></button></div>
+                    <button className="h-flip" onClick={() => setFlipped(f => !f)} aria-label="Ver como agendar" tabIndex={flipped !== scrollBack ? -1 : 0}><ArrowUpRight size={18} /></button></div>
                   <div className="h-card-foot"><b>Dra. Nathália Haddad</b><small>{doctor.crm}</small></div>
                   <span className="h-sheen" aria-hidden="true" />
                 </div>
@@ -96,8 +100,8 @@ function Hero() {
                   <span className="h-chip">Agenda aberta</span>
                   <p className="h-back-title">Agende sua avaliação</p>
                   <p className="h-back-text">A primeira consulta é uma conversa sem pressa sobre a sua pele.</p>
-                  <a className="btn btn-light" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>Chamar no WhatsApp</span></a>
-                  <button className="h-flip h-flip-back" onClick={() => setFlipped(false)} aria-label="Voltar para a foto"><ArrowUpRight size={18} /></button>
+                  <a className="btn btn-light" href={wa} target="_blank" rel="noreferrer" tabIndex={flipped !== scrollBack ? 0 : -1}><MessageCircle size={18} aria-hidden="true" /><span>Chamar no WhatsApp</span></a>
+                  <button className="h-flip h-flip-back" onClick={() => setFlipped(f => !f)} aria-label="Voltar para a foto" tabIndex={flipped !== scrollBack ? 0 : -1}><ArrowUpRight size={18} /></button>
                 </div>
               </div>
             </div>
