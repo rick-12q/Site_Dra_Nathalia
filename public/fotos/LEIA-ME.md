@@ -22,3 +22,7 @@ Dicas
 - Use .jpg com até ~400 KB (comprima em squoosh.app).
 - Para usar outro nome ou um link, edite `src/fotos.js`.
 - Depois de subir as fotos para o GitHub (branch main), o site publica sozinho em ~1 min.
+
+## Logos
+
+Ficam em `public/brand/`: `logo-icone.png` (cabeçalho, ícone da aba), `logo-horizontal-branca.png` (rodapé e etapa final de Como funciona) e `logo-icone-branca.png` (verso do card da abertura). Para trocar, substitua os arquivos mantendo os nomes.

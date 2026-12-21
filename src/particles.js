@@ -2,7 +2,7 @@
   Campo de partículas da página "Como funciona".
   ~1.500 pontos que se reorganizam em formas ligadas a cada etapa do cuidado:
   nuvem (escuta) → camadas da pele (diagnóstico) → impressão digital (plano único)
-  → malha de colágeno (tratamento) → monograma NH (acompanhamento).
+  → malha de colágeno (tratamento) → logo da clínica (acompanhamento).
   Molas por partícula dão o atraso orgânico; o ponteiro empurra os pontos.
 */
 const TAU = Math.PI * 2
@@ -77,28 +77,42 @@ const shapes = {
     }
     return pts
   },
-  monogram(w, h) {
-    const c = document.createElement('canvas'), S = Math.min(w, h)
-    c.width = Math.ceil(w); c.height = Math.ceil(h)
-    const g = c.getContext('2d')
-    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.font = `300 ${S * 0.62}px 'Bricolage Grotesque Variable', system-ui, sans-serif`
-    g.fillText('NH', w / 2, h / 2 + S * 0.03)
-    const data = g.getImageData(0, 0, c.width, c.height).data, pts = [], step = 4
-    for (let y = 0; y < c.height; y += step) for (let x = 0; x < c.width; x += step) if (data[(y * c.width + x) * 4 + 3] > 128) pts.push({ x, y })
-    // anel suave em volta
-    for (let a = 0; a < TAU; a += 0.02) pts.push({ x: w / 2 + Math.cos(a) * S * 0.46, y: h / 2 + Math.sin(a) * S * 0.46 })
-    return pts
+  // Logo 2 (horizontal) desenhada com os pontos: traços brancos + contorno do círculo
+  monogram(w, h, n, logo) {
+    if (!logo) return shapes.cloud(w, h, n)
+    const ratio = logo.naturalWidth / logo.naturalHeight
+    let lw = Math.min(w * 0.9, 980), lh = lw / ratio
+    if (lh > h * 0.5) { lh = h * 0.5; lw = lh * ratio }
+    const c = document.createElement('canvas')
+    c.width = Math.ceil(lw); c.height = Math.ceil(lh)
+    const g = c.getContext('2d', { willReadFrequently: true })
+    g.drawImage(logo, 0, 0, c.width, c.height)
+    const d = g.getImageData(0, 0, c.width, c.height).data
+    const W = c.width, H = c.height, ox = (w - W) / 2, oy = (h - H) / 2
+    const A = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 0 : d[(y * W + x) * 4 + 3])
+    const strokes = [], ring = []
+    const step = lw < 500 ? 1 : 2
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const i = (y * W + x) * 4
+      if (d[i + 3] < 120) continue
+      const lum = (d[i] + d[i + 1] + d[i + 2]) / 3
+      if (lum > 200) strokes.push({ x: ox + x, y: oy + y })                       // traço branco
+      else if (A(x - 2, y) < 60 || A(x + 2, y) < 60 || A(x, y - 2) < 60 || A(x, y + 2) < 60) ring.push({ x: ox + x, y: oy + y }) // borda do círculo
+    }
+    // proporção: a maior parte dos pontos nos traços, o resto no contorno do círculo
+    const out = sample(strokes, Math.round(n * 0.86)).concat(sample(ring, n - Math.round(n * 0.86)))
+    return out
   },
+
 }
 
-export function createField(canvas, { count } = {}) {
+export function createField(canvas, { count, logo } = {}) {
   const ctx = canvas.getContext('2d')
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let w = 0, h = 0, dpr = 1, raf = 0, running = false, shape = 'cloud', t0 = performance.now()
-  const n = count || (window.innerWidth < 760 ? 1500 : 2600)
-  const colors = ['#F2ECE9', '#D8B9AC', '#C4697E']
-  const P = Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: Math.random(), c: i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0, z: rand(1, 2.2) }))
+  const n = count || (window.innerWidth < 760 ? 1800 : 3000)
+  const colors = ['#FAF1EC', '#D1C2A1', '#ABD3CB'] // Linen, Dun, Tiffany Blue
+  const P = Array.from({ length: n }, (_, i) => ({ x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, s: Math.random(), c: i % 7 === 0 ? 2 : i % 3 === 0 ? 1 : 0, z: rand(1, 2) }))
   const pointer = { x: -9999, y: -9999 }
 
   function size() {
@@ -110,7 +124,7 @@ export function createField(canvas, { count } = {}) {
   }
   function target(name, kick) {
     shape = name
-    const pts = sample(shapes[name](w, h, n), n)
+    const pts = sample(shapes[name](w, h, n, logo), n)
     P.forEach((p, i) => {
       p.tx = pts[i].x; p.ty = pts[i].y
       if (kick) { p.vx += rand(-6, 6); p.vy += rand(-6, 6) }
@@ -121,7 +135,7 @@ export function createField(canvas, { count } = {}) {
   function draw(now) {
     const t = (now - t0) / 1000
     ctx.clearRect(0, 0, w, h)
-    const amp = shape === 'cloud' ? 7 : 2.2
+    const amp = shape === 'cloud' ? 7 : shape === 'monogram' ? .7 : 2.2
     for (let c = 0; c < 3; c++) {
       ctx.fillStyle = colors[c]
       ctx.globalAlpha = c === 0 ? 0.85 : 0.95

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Route, Routes, Link, useLocation } from 'react-router-dom'
 import { ArrowUpRight, MapPin, Phone, Mail, Clock3, ShieldCheck, MessageCircle, Star, Award, Search } from 'lucide-react'
 import { doctor, treatments, reviews, journey } from './data'
-import { Foto, fotoBg, Lines, Label, RotatingWord, TypeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
+import { Foto, fotoBg, Lines, Label, RotatingWord, TypeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments, LOGO_ICONE_BRANCA, LOGO_HORIZONTAL_BRANCA } from './components'
 import { createField } from './particles'
 
 /* ==================== HERO: painel que inclina + card que vira ==================== */
@@ -75,7 +75,7 @@ function Hero() {
             <div className="h-copy">
               <h1 className="h-title">
                 <span className="h-name">Dra. Nathália Haddad</span>
-                <span className="h-mask" style={{ backgroundImage: `linear-gradient(120deg, rgba(242,236,233,.18), rgba(196,105,126,.22)), ${fotoBg('hero')}` }}>Dermatologia</span>
+                <span className="h-mask" style={{ backgroundImage: `linear-gradient(120deg, rgba(250,241,236,.16), rgba(171,211,203,.24)), ${fotoBg('hero')}` }}>Dermatologia</span>
               </h1>
               <p className="h-line">que <RotatingWord words={['realça', 'protege', 'respeita', 'revela']} /> a sua pele.</p>
               <div className="h-actions">
@@ -97,6 +97,7 @@ function Hero() {
                   <span className="h-sheen" aria-hidden="true" />
                 </div>
                 <div className="h-face h-back">
+                  <img className="h-back-logo" src={LOGO_ICONE_BRANCA} alt="" aria-hidden="true" />
                   <span className="h-chip">Agenda aberta</span>
                   <p className="h-back-title">Agende sua avaliação</p>
                   <p className="h-back-text">A primeira consulta é uma conversa sem pressa sobre a sua pele.</p>
@@ -261,8 +262,11 @@ function HowItWorks() {
 
   useEffect(() => {
     let alive = true
-    const boot = () => { if (alive && canvas.current) field.current = createField(canvas.current) }
-    ;(document.fonts ? document.fonts.load("300 100px 'Bricolage Grotesque Variable'").then(boot, boot) : boot())
+    // a última etapa desenha a logo horizontal com os pontos: carrega a imagem antes
+    const img = new Image()
+    const boot = () => { if (alive && canvas.current && !field.current) field.current = createField(canvas.current, { logo: img.naturalWidth ? img : null }) }
+    img.onload = boot; img.onerror = boot
+    img.src = LOGO_HORIZONTAL_BRANCA
     return () => { alive = false; field.current && field.current.destroy() }
   }, [])
   useEffect(() => { field.current && field.current.set(journey[step].shape) }, [step])

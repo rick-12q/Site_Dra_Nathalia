@@ -5,6 +5,11 @@ import { fotos } from './fotos'
 import { doctor, treatments } from './data'
 
 export const wa = 'https://wa.me/' + doctor.whatsapp
+/* Logos em public/brand/ (troque os arquivos mantendo os nomes) */
+export const logo = name => import.meta.env.BASE_URL + 'brand/' + name
+export const LOGO_ICONE = logo('logo-icone.png')
+export const LOGO_HORIZONTAL_BRANCA = logo('logo-horizontal-branca.png')
+export const LOGO_ICONE_BRANCA = logo('logo-icone-branca.png')
 export const nav = [['Home', '/'], ['Tratamentos', '/tratamentos'], ['Como funciona', '/como-funciona'], ['Dra. Nathália', '/dra-nathalia'], ['A clínica', '/clinica'], ['Contato', '/contato']]
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -242,7 +247,7 @@ export function Header() {
     <header className={'header' + (scrolled ? ' is-scrolled' : '') + (open ? ' is-open' : '')}>
       <div className="bar">
         <Link to="/" className="brand" aria-label="Dra. Nathália Haddad — início">
-          <span className="brand-mark" aria-hidden="true"><span>N</span><span>H</span></span>
+          <img className="brand-logo" src={LOGO_ICONE} alt="" width="46" height="46" />
           <span className="brand-name">Dra. Nathália Haddad<small>Dermatologista · {doctor.crm}</small></span>
         </Link>
         <nav className="nav" aria-label="Principal" ref={navRef} onPointerLeave={toActive}>
@@ -260,7 +265,7 @@ export function Header() {
       <button className="menu-scrim" tabIndex={-1} aria-hidden="true" onClick={() => setOpen(false)} />
       <aside className="menu-mobile" id="menu-mobile" aria-hidden={!open} aria-label="Menu">
         <div className="mm-head">
-          <span>Menu</span>
+          <img src={LOGO_ICONE} alt="" width="30" height="30" />
           <button className="mm-close" onClick={() => setOpen(false)} aria-label="Fechar menu" tabIndex={open ? 0 : -1}><X size={18} /></button>
         </div>
         <TreatmentSearch inline onDone={() => setOpen(false)} />
@@ -304,6 +309,7 @@ export function Footer() {
     <footer className="footer">
       <div className="footer-grid">
         <div>
+          <img className="footer-logo" src={LOGO_HORIZONTAL_BRANCA} alt="Nathália Haddad — Dermatologia & Estética" width="300" height="69" loading="lazy" />
           <p className="footer-lead">Ciência, precisão e sensibilidade em cada cuidado.</p>
           <a className="btn btn-light" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
         </div>
@@ -319,7 +325,7 @@ export function Footer() {
           <address>{doctor.address}</address>
         </div>
       </div>
-      <div className="footer-word" aria-hidden="true">Nathália Haddad</div>
+      <img className="footer-word" src={LOGO_HORIZONTAL_BRANCA} alt="" aria-hidden="true" loading="lazy" />
       <div className="footer-bottom">
         <span>© {new Date().getFullYear()} {doctor.name}</span>
         <span>{doctor.crm} · Responsável técnica</span>
