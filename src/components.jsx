@@ -22,13 +22,15 @@ export function fotoUrl(arquivo) {
 /* Para fundos (CSS): a foto local por cima, a de exemplo por baixo como reserva */
 export const fotoBg = slot => { const f = fotos[slot] || {}; return `url("${fotoUrl(f.arquivo)}"), url("${f.exemplo}")` }
 
-export function Foto({ slot, className = '', eager = false, style }) {
-  const f = fotos[slot] || {}
+/* slot = chave de src/fotos.js OU nome de arquivo em public/fotos/ OU link https:// */
+const fotoInfo = slot => fotos[slot] || Object.values(fotos).find(x => x.arquivo === slot) || { arquivo: slot, alt: '' }
+export function Foto({ slot, className = '', eager = false, style, alt }) {
+  const f = fotoInfo(slot)
   const [src, setSrc] = useState(() => fotoUrl(f.arquivo) || f.exemplo)
   const [loaded, setLoaded] = useState(false)
   useEffect(() => { setSrc(fotoUrl(f.arquivo) || f.exemplo); setLoaded(false) }, [slot])
   return (
-    <img className={'foto ' + (loaded ? 'is-loaded ' : '') + className} src={src} alt={f.alt || ''} loading={eager ? 'eager' : 'lazy'}
+    <img className={'foto ' + (loaded ? 'is-loaded ' : '') + className} src={src} alt={alt ?? f.alt ?? ''} loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : undefined} decoding="async" style={style}
       onLoad={() => setLoaded(true)} onError={() => { if (f.exemplo && src !== f.exemplo) setSrc(f.exemplo) }} />
   )
@@ -183,7 +185,7 @@ export function TreatmentSearch({ inline = false, onDone }) {
     document.addEventListener('pointerdown', out)
     return () => document.removeEventListener('pointerdown', out)
   }, [inline])
-  const go = t => { navigate('/tratamentos#' + t.slug); setQ(''); if (!inline) setOpen(false); onDone && onDone() }
+  const go = t => { navigate('/tratamentos/' + t.slug); setQ(''); if (!inline) setOpen(false); onDone && onDone() }
   const key = e => {
     if (e.key === 'Escape') { setOpen(inline); setQ('') }
     if (e.key === 'ArrowDown') { e.preventDefault(); setHi(h => Math.min(h + 1, suggestions.length - 1)) }

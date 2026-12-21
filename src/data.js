@@ -9,14 +9,17 @@ export const doctor = {
   hours: 'Segunda a sexta, das 8h às 18h',
   instagram: 'dranathaliahaddad'
 }
-export const treatments = [
-  { category:'Face & pescoço', slug:'toxina-botulinica', title:'Toxina botulínica', text:'Suavização de linhas de expressão com equilíbrio e naturalidade.', foto:'toxina' },
-  { category:'Face & pescoço', slug:'preenchimento-facial', title:'Preenchimento facial', text:'Contorno, proporção e reposição de volume respeitando seus traços.', foto:'preenchimento' },
-  { category:'Tecnologia', slug:'liftera-2', title:'Liftera 2', text:'Ultrassom micro e macrofocado para firmeza e estímulo de colágeno.', foto:'liftera' },
-  { category:'Tecnologia', slug:'laser-co2', title:'Laser CO₂ Fracionado', text:'Tecnologia para renovação da pele, textura e cicatrizes.', foto:'laser' },
-  { category:'Corpo', slug:'bioestimuladores', title:'Bioestimuladores', text:'Estímulo de colágeno para cuidar da firmeza e qualidade da pele.', foto:'bioestimuladores' },
-  { category:'Dermatologia', slug:'saude-da-pele', title:'Saúde da pele', text:'Diagnóstico e cuidado dermatológico individualizado.', foto:'saudePele' }
-]
+// Tratamentos: edite em conteudo/tratamentos.json (guia em conteudo/COMO-EDITAR.md)
+import lista from '../conteudo/tratamentos.json'
+export const treatments = lista.map(t => ({
+  slug: t.slug,
+  title: t.titulo,
+  category: t.categoria,
+  text: t.resumo,
+  description: t.descricao || t.resumo,
+  foto: t.foto,
+  beforeAfter: (t.antesDepois || []).filter(c => c && c.antes && c.depois)
+}))
 export const reviews = [
   { quote:'Dra. Nathália é muito atenciosa. Atende minuciosamente, sem pressa. Dá real atenção aos problemas relatados. Muito competente!', author:'Edilene Santos' },
   { quote:'Parabéns pelo trabalho maravilhoso! Profissional excelente!', author:'Franciele Kitaoka' },

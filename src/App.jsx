@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Route, Routes, Link, useLocation } from 'react-router-dom'
-import { ArrowUpRight, MapPin, Phone, Mail, Clock3, ShieldCheck, MessageCircle, Star, Award, Search } from 'lucide-react'
+import { Route, Routes, Link, useLocation, useParams, Navigate } from 'react-router-dom'
+import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin, Phone, Mail, Clock3, ShieldCheck, MessageCircle, Star, Award, Search } from 'lucide-react'
 import { doctor, treatments, reviews, journey } from './data'
 import { Foto, fotoBg, Lines, Label, RotatingWord, TypeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments, LOGO_ICONE_BRANCA, LOGO_HORIZONTAL_BRANCA } from './components'
 import { createField } from './particles'
@@ -113,6 +113,210 @@ function Hero() {
   )
 }
 
+/* ==================== Faixa de tratamentos: anda sozinha, mas dá para arrastar e adiantar ==================== */
+function TreatmentLoop() {
+  const ref = useRef(null)
+  const api = useRef({})
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const speed = window.innerWidth < 760 ? 28 : 40 // px por segundo
+    let pos = 0, last = performance.now(), raf = 0, visible = false
+    let hover = false, holdUntil = 0, drag = null, vel = 0, moved = 0, tween = null
+    const half = () => el.scrollWidth / 2
+    const wrap = () => { const h = half(); if (pos >= h) pos -= h; if (pos < 0) pos += h }
+    const apply = () => { wrap(); el.scrollLeft = pos }
+    const hold = ms => { holdUntil = performance.now() + ms }
+    const frame = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now
+      if (tween) {   // animação das setas
+        const k = Math.min(1, (now - tween.t0) / tween.dur), e = 1 - Math.pow(1 - k, 3)
+        pos = tween.from + (tween.to - tween.from) * e; el.scrollLeft = ((pos % half()) + half()) % half()
+        if (k >= 1) { pos = el.scrollLeft; tween = null; hold(2400) }
+      } else if (!drag) {
+        if (Math.abs(vel) > 5) { pos += vel * dt; vel *= Math.pow(0.015, dt); apply() }   // inércia depois de arrastar
+        else if (!rm && !hover && now > holdUntil) { pos += speed * dt; apply() }
+      }
+      raf = visible ? requestAnimationFrame(frame) : 0
+    }
+    // rolagem feita pela pessoa (dedo, trackpad, roda com shift, botões)
+    const onScroll = () => {
+      if (drag || tween) return
+      if (Math.abs(el.scrollLeft - pos) > 2) {
+        pos = el.scrollLeft; const before = pos; wrap()
+        if (pos !== before) el.scrollLeft = pos // só reposiciona quando dá a volta no fim/início
+        hold(2200)
+      }
+    }
+    // arrastar com o mouse no computador
+    const down = e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return
+      drag = { x: e.clientX, pos, t: performance.now(), lx: e.clientX }; moved = 0; vel = 0
+      el.classList.add('is-drag')
+    }
+    const move = e => {
+      if (!drag) return
+      const dx = e.clientX - drag.x; moved = Math.max(moved, Math.abs(dx))
+      const now = performance.now(), dtm = Math.max(1, now - drag.t)
+      vel = Math.max(-2000, Math.min(2000, -((e.clientX - drag.lx) / dtm) * 1000)); drag.t = now; drag.lx = e.clientX
+      pos = drag.pos - dx; apply()
+    }
+    const up = () => { if (!drag) return; drag = null; el.classList.remove('is-drag'); hold(1800) }
+    const click = e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); moved = 0 } }
+    const enter = e => { if (e.pointerType === 'mouse') hover = true }
+    const leave = () => { hover = false; up() }
+    const touch = () => hold(2500)
+    el.addEventListener('scroll', onScroll, { passive: true })
+    el.addEventListener('pointerdown', down)
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    el.addEventListener('click', click, true)
+    el.addEventListener('pointerenter', enter)
+    el.addEventListener('pointerleave', leave)
+    el.addEventListener('touchstart', touch, { passive: true })
+    el.addEventListener('wheel', () => hold(2200), { passive: true })
+    const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame) } })
+    io.observe(el)
+    // botões: adiantam ou voltam um card
+    api.current.step = dir => {
+      const card = el.querySelector('.loop-item')
+      const w = card ? card.getBoundingClientRect().width + 20 : 300
+      vel = 0; hold(2600)
+      const from = tween ? tween.to : pos
+      tween = { from, to: from + dir * w, t0: performance.now(), dur: rm ? 1 : 650 }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    }
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect()
+      el.removeEventListener('scroll', onScroll); el.removeEventListener('pointerdown', down)
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up)
+      el.removeEventListener('click', click, true); el.removeEventListener('pointerenter', enter); el.removeEventListener('pointerleave', leave)
+      el.removeEventListener('touchstart', touch)
+    }
+  }, [])
+  return (
+    <div className="loop-wrap">
+      <div className="loop" ref={ref}>
+        <ul className="loop-track">
+          {[...treatments, ...treatments].map((t, i) => (
+            <li key={i} className="loop-item" aria-hidden={i >= treatments.length}>
+              <Link to={'/tratamentos/' + t.slug} className="loop-card" tabIndex={i >= treatments.length ? -1 : 0} draggable="false">
+                <span className="loop-img"><Foto slot={t.foto} /></span>
+                <span className="loop-meta"><small>{t.category}</small><b className="vw">{t.title}</b></span>
+                <span className="loop-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="loop-nav">
+        <button onClick={() => api.current.step(-1)} aria-label="Tratamento anterior"><ArrowLeft size={18} /></button>
+        <button onClick={() => api.current.step(1)} aria-label="Próximo tratamento"><ArrowRight size={18} /></button>
+      </div>
+    </div>
+  )
+}
+
+/* ==================== Comparador antes × depois (arraste a linha) ==================== */
+function BeforeAfter({ antes, depois, legenda, titulo }) {
+  const [pos, setPos] = useState(50)
+  const ref = useRef(null)
+  const touched = useRef(false)
+  useEffect(() => {
+    // dica de uso: a linha vai e volta uma vez quando aparece na tela
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const t0 = performance.now()
+      const run = now => {
+        if (touched.current) return
+        const k = Math.min(1, (now - t0) / 1800)
+        setPos(50 + Math.sin(k * Math.PI * 2) * 22 * (1 - k * 0.3))
+        if (k < 1) raf = requestAnimationFrame(run); else setPos(50)
+      }
+      raf = requestAnimationFrame(run)
+    }, { threshold: 0.6 })
+    io.observe(ref.current)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [])
+  return (
+    <figure className="ba" ref={ref} data-reveal>
+      <div className="ba-frame" style={{ '--pos': pos + '%' }}>
+        <Foto slot={depois} alt={'Depois' + (titulo ? ' — ' + titulo : '')} />
+        <div className="ba-before"><Foto slot={antes} alt={'Antes' + (titulo ? ' — ' + titulo : '')} /></div>
+        <span className="ba-tag ba-l" aria-hidden="true">Antes</span>
+        <span className="ba-tag ba-r" aria-hidden="true">Depois</span>
+        <span className="ba-handle" aria-hidden="true"><span><ArrowLeft size={14} /><ArrowRight size={14} /></span></span>
+        <input type="range" min="0" max="100" step="0.5" value={pos} aria-label="Arraste para comparar antes e depois"
+          onPointerDown={() => (touched.current = true)} onKeyDown={() => (touched.current = true)}
+          onChange={e => { touched.current = true; setPos(+e.target.value) }} />
+      </div>
+      {legenda && <figcaption>{legenda}</figcaption>}
+    </figure>
+  )
+}
+
+/* ==================== PÁGINA DE CADA TRATAMENTO ==================== */
+function TreatmentDetail() {
+  const { slug } = useParams()
+  const t = treatments.find(x => x.slug === slug)
+  useEffect(() => {
+    if (!t) return
+    const prev = document.title
+    document.title = t.title + ' | Dra. Nathália Haddad'
+    return () => { document.title = prev }
+  }, [t])
+  if (!t) return <Navigate to="/tratamentos" replace />
+  const others = treatments.filter(x => x.slug !== slug).slice(0, 3)
+  return (
+    <>
+      <section className="td-hero">
+        <div className="td-copy">
+          <Link className="td-back" to="/tratamentos"><ArrowLeft size={16} aria-hidden="true" /> Todos os tratamentos</Link>
+          <Label>{t.category}</Label>
+          <Lines as="h1" lines={[t.title]} className="display-sm" />
+          <p className="td-desc fade" data-reveal style={{ '--d': '.3s' }}>{t.description}</p>
+          <div className="td-actions fade" data-reveal style={{ '--d': '.45s' }}>
+            <a className="btn btn-wa" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>Agendar avaliação</span></a>
+          </div>
+        </div>
+        <div className="td-photo clip" data-reveal style={{ '--d': '.15s' }}><div className="par" data-speed="-0.15"><Foto slot={t.foto} eager /></div></div>
+      </section>
+
+      {t.beforeAfter.length > 0 && (
+        <section className="td-ba" aria-labelledby="ba-title">
+          <div className="td-ba-head">
+            <Label>Resultados</Label>
+            <Lines id="ba-title" lines={['Antes e depois']} className="h-md" />
+            <p className="fade" data-reveal>Arraste a linha para comparar.</p>
+          </div>
+          <div className={'ba-grid' + (t.beforeAfter.length === 1 ? ' is-single' : '')}>
+            {t.beforeAfter.map((c, i) => <BeforeAfter key={i} antes={c.antes} depois={c.depois} legenda={c.legenda} titulo={t.title} />)}
+          </div>
+          <p className="disclaimer td-note">Imagens publicadas com autorização das pacientes. Resultados variam de pessoa para pessoa e dependem de avaliação médica individual.</p>
+        </section>
+      )}
+
+      <section className="td-more" aria-labelledby="more-title">
+        <h2 id="more-title" className="td-more-title">Outros tratamentos</h2>
+        <div className="td-more-grid">
+          {others.map(o => (
+            <Link key={o.slug} to={'/tratamentos/' + o.slug} className="td-more-card">
+              <span className="td-more-img"><Foto slot={o.foto} /></span>
+              <span><small>{o.category}</small><b className="vw">{o.title}</b></span>
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          ))}
+        </div>
+      </section>
+      <CTA title={['Vamos conversar', 'sobre ' + (t.category === 'Dermatologia' ? 'a sua pele?' : 'o seu cuidado?')]} />
+    </>
+  )
+}
+
 /* ==================== INÍCIO ==================== */
 function Home() {
   return (
@@ -128,19 +332,7 @@ function Home() {
           </div>
           <Link className="link" to="/tratamentos">Ver todos</Link>
         </div>
-        <div className="loop">
-          <ul className="loop-track">
-            {[...treatments, ...treatments].map((t, i) => (
-              <li key={i} className="loop-item" aria-hidden={i >= treatments.length}>
-                <Link to={'/tratamentos#' + t.slug} className="loop-card" tabIndex={i >= treatments.length ? -1 : 0}>
-                  <span className="loop-img"><Foto slot={t.foto} /></span>
-                  <span className="loop-meta"><small>{t.category}</small><b className="vw">{t.title}</b></span>
-                  <span className="loop-go" aria-hidden="true"><ArrowUpRight size={18} /></span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <TreatmentLoop />
       </section>
 
       {/* A médica, com riscar e trocar */}
@@ -238,10 +430,15 @@ function Treatments() {
       <section className="t-grid" aria-live="polite">
         {list.map((t, i) => (
           <article id={t.slug} className={'t-card' + (flash === t.slug ? ' is-flash' : '')} key={t.slug + cat + q} style={{ '--i': i }}>
-            <div className="t-img"><Foto slot={t.foto} /><span className="t-cat">{t.category}</span></div>
-            <h2 className="vw">{t.title}</h2>
-            <p>{t.text}</p>
-            <a className="t-link" href={wa} target="_blank" rel="noreferrer">Agendar avaliação <ArrowUpRight size={16} aria-hidden="true" /></a>
+            <Link to={'/tratamentos/' + t.slug} className="t-main">
+              <div className="t-img"><Foto slot={t.foto} /><span className="t-cat">{t.category}</span>{t.beforeAfter.length > 0 && <span className="t-ba-tag">Antes e depois</span>}</div>
+              <h2 className="vw">{t.title}</h2>
+              <p>{t.text}</p>
+            </Link>
+            <div className="t-links">
+              <Link className="t-link" to={'/tratamentos/' + t.slug}>Ver detalhes <ArrowUpRight size={16} aria-hidden="true" /></Link>
+              <a className="t-link t-link-soft" href={wa} target="_blank" rel="noreferrer">Agendar</a>
+            </div>
           </article>
         ))}
         {!list.length && <p className="t-empty">Nenhum tratamento encontrado. <a href={wa} target="_blank" rel="noreferrer">Pergunte à equipe pelo WhatsApp</a>.</p>}
@@ -429,6 +626,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/tratamentos" element={<Treatments />} />
+          <Route path="/tratamentos/:slug" element={<TreatmentDetail />} />
           <Route path="/como-funciona" element={<HowItWorks />} />
           <Route path="/dra-nathalia" element={<Doctor />} />
           <Route path="/clinica" element={<Clinic />} />

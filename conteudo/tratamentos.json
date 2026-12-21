@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "toxina-botulinica",
+    "titulo": "Toxina botulínica",
+    "categoria": "Face & pescoço",
+    "resumo": "Suavização de linhas de expressão com equilíbrio e naturalidade.",
+    "descricao": "Indicada para suavizar linhas de expressão da testa, entre as sobrancelhas e ao redor dos olhos. A aplicação é planejada a partir da sua mímica facial, para que o rosto continue expressivo e natural.",
+    "foto": "toxina.jpg",
+    "antesDepois": []
+  },
+  {
+    "slug": "preenchimento-facial",
+    "titulo": "Preenchimento facial",
+    "categoria": "Face & pescoço",
+    "resumo": "Contorno, proporção e reposição de volume respeitando seus traços.",
+    "descricao": "Uso de ácido hialurônico para repor volume, definir contornos e equilibrar proporções do rosto. Cada ponto é definido em avaliação, com foco em harmonia e não em exagero.",
+    "foto": "preenchimento.jpg",
+    "antesDepois": []
+  },
+  {
+    "slug": "liftera-2",
+    "titulo": "Liftera 2",
+    "categoria": "Tecnologia",
+    "resumo": "Ultrassom micro e macrofocado para firmeza e estímulo de colágeno.",
+    "descricao": "Tecnologia de ultrassom que atua em diferentes profundidades da pele para estimular colágeno e melhorar a firmeza, sem cortes e com retorno rápido à rotina.",
+    "foto": "liftera.jpg",
+    "antesDepois": []
+  },
+  {
+    "slug": "laser-co2",
+    "titulo": "Laser CO₂ Fracionado",
+    "categoria": "Tecnologia",
+    "resumo": "Tecnologia para renovação da pele, textura e cicatrizes.",
+    "descricao": "Laser que promove renovação da pele, indicado para melhorar textura, poros, manchas e cicatrizes. O número de sessões e os cuidados após o procedimento são definidos na consulta.",
+    "foto": "laser.jpg",
+    "antesDepois": []
+  },
+  {
+    "slug": "bioestimuladores",
+    "titulo": "Bioestimuladores",
+    "categoria": "Corpo",
+    "resumo": "Estímulo de colágeno para cuidar da firmeza e qualidade da pele.",
+    "descricao": "Substâncias que estimulam a produção natural de colágeno, melhorando firmeza e qualidade da pele do rosto e do corpo de forma gradual.",
+    "foto": "bioestimuladores.jpg",
+    "antesDepois": []
+  },
+  {
+    "slug": "saude-da-pele",
+    "titulo": "Saúde da pele",
+    "categoria": "Dermatologia",
+    "resumo": "Diagnóstico e cuidado dermatológico individualizado.",
+    "descricao": "Consulta de dermatologia clínica para diagnóstico e acompanhamento de acne, manchas, queda de cabelo, alterações nas unhas, check-up de pintas e outras condições da pele.",
+    "foto": "saude-pele.jpg",
+    "antesDepois": []
+  }
+]
