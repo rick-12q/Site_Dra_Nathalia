@@ -5,39 +5,106 @@ import { doctor, treatments, reviews, journey } from './data'
 import { Foto, fotoBg, Lines, Label, RotatingWord, TypeSwap, ScrollWords, Header, Footer, CTA, FloatingWhatsApp, useMotion, usePageLens, wa, searchTreatments } from './components'
 import { createField } from './particles'
 
+/* ==================== HERO: painel que inclina + card que vira ==================== */
+function Hero() {
+  const stage = useRef(null)
+  const panel = useRef(null)
+  const card = useRef(null)
+  const [flipped, setFlipped] = useState(false)
+
+  useEffect(() => {
+    const el = stage.current, pn = panel.current, cd = card.current
+    if (!el) return
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const desk = window.matchMedia('(min-width: 1001px)')
+    let raf = 0
+    // distância do card até o centro da tela (para o voo)
+    const measure = () => {
+      if (!cd) return
+      cd.style.setProperty('--fx', '0px'); cd.style.setProperty('--fy', '0px')
+      const r = cd.getBoundingClientRect(), pin = el.firstElementChild.getBoundingClientRect()
+      cd.style.setProperty('--fx', (window.innerWidth / 2 - (r.left + r.width / 2)).toFixed(1) + 'px')
+      cd.style.setProperty('--fy', (window.innerHeight / 2 + 20 - (r.top - pin.top + r.height / 2)).toFixed(1) + 'px')
+    }
+    const tick = () => {
+      raf = 0
+      if (rm || !desk.matches) { el.style.setProperty('--p', 0); return }
+      const r = el.getBoundingClientRect()
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)))
+      el.style.setProperty('--p', p.toFixed(4))
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(tick) }
+    const resize = () => { measure(); on() }
+    // luz que segue o cursor + inclinação do card
+    const move = e => {
+      const r = pn.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+      pn.style.setProperty('--mx', (x * 100).toFixed(1) + '%')
+      pn.style.setProperty('--my', (y * 100).toFixed(1) + '%')
+      pn.style.setProperty('--tx', ((x - .5) * 2).toFixed(3))
+      pn.style.setProperty('--ty', ((y - .5) * 2).toFixed(3))
+    }
+    measure(); tick()
+    window.addEventListener('scroll', on, { passive: true })
+    window.addEventListener('resize', resize)
+    if (!rm) pn.addEventListener('pointermove', move)
+    document.fonts && document.fonts.ready.then(resize)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', resize); pn.removeEventListener('pointermove', move); cancelAnimationFrame(raf) }
+  }, [])
+
+  return (
+    <section className="h-stage" ref={stage}>
+      <div className="h-pin">
+        <div className="h-panel" ref={panel}>
+          <div className="h-glow g1" aria-hidden="true" /><div className="h-glow g2" aria-hidden="true" /><div className="h-glow g3" aria-hidden="true" />
+          <div className="h-light" aria-hidden="true" />
+          <div className="h-grain" aria-hidden="true" />
+          <div className="h-plane">
+            <div className="h-copy">
+              <h1 className="h-title">
+                <span className="h-name">Dra. Nathália Haddad</span>
+                <span className="h-mask" style={{ backgroundImage: `linear-gradient(120deg, rgba(242,236,233,.18), rgba(196,105,126,.22)), ${fotoBg('hero')}` }}>Dermatologia</span>
+              </h1>
+              <p className="h-line">que <RotatingWord words={['realça', 'protege', 'respeita', 'revela']} /> a sua pele.</p>
+              <div className="h-actions">
+                <a className="btn h-btn" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={20} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
+                <Link className="h-ghost" to="/tratamentos">Ver tratamentos</Link>
+              </div>
+              <p className="h-trust"><Award size={16} aria-hidden="true" /><span>Membro titular da SBDCC</span><span className="sep" aria-hidden="true">·</span><span>Formada pela PUC-SP</span></p>
+            </div>
+            <p className="h-note">Dermatologia clínica, estética e cirúrgica, com atendimento minucioso e sem pressa.</p>
+          </div>
+          <div className="h-slot">
+            <div className={'h-card' + (flipped ? ' is-flipped' : '')} ref={card}>
+              <div className="h-card-in">
+                <div className="h-face h-front">
+                  <Foto slot="draRetrato" eager />
+                  <div className="h-card-top"><span className="h-chip">Dermatologista</span>
+                    <button className="h-flip" onClick={() => setFlipped(f => !f)} aria-label="Ver como agendar"><ArrowUpRight size={18} /></button></div>
+                  <div className="h-card-foot"><b>Dra. Nathália Haddad</b><small>{doctor.crm}</small></div>
+                  <span className="h-sheen" aria-hidden="true" />
+                </div>
+                <div className="h-face h-back">
+                  <span className="h-chip">Agenda aberta</span>
+                  <p className="h-back-title">Agende sua avaliação</p>
+                  <p className="h-back-text">A primeira consulta é uma conversa sem pressa sobre a sua pele.</p>
+                  <a className="btn btn-light" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>Chamar no WhatsApp</span></a>
+                  <button className="h-flip h-flip-back" onClick={() => setFlipped(false)} aria-label="Voltar para a foto"><ArrowUpRight size={18} /></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ==================== INÍCIO ==================== */
 function Home() {
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <h1 className="hero-title">
-            <span className="hero-name">Dra. Nathália Haddad</span>
-            <span className="mask-word" style={{ backgroundImage: `linear-gradient(120deg, rgba(43,30,27,.42), rgba(125,46,63,.3)), ${fotoBg('hero')}` }}>Dermatologia</span>
-          </h1>
-          <p className="hero-line">que <RotatingWord words={['realça', 'cuida de', 'respeita', 'revela']} /> a sua pele.</p>
-          <div className="hero-actions">
-            <a className="btn btn-wa btn-big" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={20} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
-            <Link className="link" to="/tratamentos">Ver tratamentos</Link>
-          </div>
-          <ul className="trust">
-            <li><Star size={16} aria-hidden="true" /> Avaliações reais de pacientes</li>
-            <li><Award size={16} aria-hidden="true" /> Membro titular da SBDCC</li>
-            <li><ShieldCheck size={16} aria-hidden="true" /> Formada pela PUC-SP</li>
-          </ul>
-        </div>
-        <div className="hero-media">
-          <div className="hero-photo"><div className="par" data-speed="-0.12"><Foto slot="draRetrato" eager /></div></div>
-          <div className="glass-card hc-1">
-            <b>Clínica, estética e cirurgia dermatológica</b>
-            <small>Atendimento minucioso, sem pressa</small>
-          </div>
-          <a className="glass-card hc-2" href={wa} target="_blank" rel="noreferrer">
-            <span className="hc-icon"><MessageCircle size={18} aria-hidden="true" /></span>
-            <span><b>Agenda aberta</b><small>Resposta pelo WhatsApp</small></span>
-          </a>
-        </div>
-      </section>
+      <Hero />
 
       {/* Rolagem contínua de tratamentos */}
       <section className="loop-section" aria-labelledby="loop-title">
