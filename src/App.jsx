@@ -28,7 +28,15 @@ function Hero() {
     }
     const tick = () => {
       raf = 0
-      if (rm || !desk.matches) { el.style.setProperty('--p', 0); return }
+      if (rm) { el.style.setProperty('--p', 0); return }
+      if (!desk.matches) {
+        // celular: o card endireita ao entrar e vira sozinho ao passar do meio da tela
+        el.style.setProperty('--p', 0)
+        const c = cd.getBoundingClientRect(), vh = window.innerHeight
+        const q = Math.min(1, Math.max(0, (vh - c.top) / (vh + c.height)))
+        cd.style.setProperty('--q', q.toFixed(4))
+        return
+      }
       const r = el.getBoundingClientRect()
       const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - window.innerHeight)))
       el.style.setProperty('--p', p.toFixed(4))

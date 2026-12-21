@@ -257,13 +257,18 @@ export function Header() {
           <button className="menu-toggle" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="menu-mobile" aria-label={open ? 'Fechar menu' : 'Abrir menu'}><span /><span /></button>
         </div>
       </div>
-      <div className="menu-mobile" id="menu-mobile" aria-hidden={!open}>
+      <button className="menu-scrim" tabIndex={-1} aria-hidden="true" onClick={() => setOpen(false)} />
+      <aside className="menu-mobile" id="menu-mobile" aria-hidden={!open} aria-label="Menu">
+        <div className="mm-head">
+          <span>Menu</span>
+          <button className="mm-close" onClick={() => setOpen(false)} aria-label="Fechar menu" tabIndex={open ? 0 : -1}><X size={18} /></button>
+        </div>
         <TreatmentSearch inline onDone={() => setOpen(false)} />
         <nav aria-label="Menu">
-          {nav.map(([label, path], i) => <NavLink key={path} to={path} end={path === '/'} style={{ '--i': i }}>{label}</NavLink>)}
+          {nav.map(([label, path], i) => <NavLink key={path} to={path} end={path === '/'} style={{ '--i': i }} tabIndex={open ? 0 : -1}>{label}</NavLink>)}
         </nav>
-        <a className="btn btn-wa" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
-      </div>
+        <a className="mm-wa" href={wa} target="_blank" rel="noreferrer" tabIndex={open ? 0 : -1}><MessageCircle size={16} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
+      </aside>
     </header>
   )
 }
