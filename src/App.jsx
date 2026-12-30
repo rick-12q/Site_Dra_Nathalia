@@ -77,7 +77,7 @@ function Hero() {
                 <span className="h-name">Dra. Nathália Haddad</span>
                 <span className="h-mask" style={{ backgroundImage: `linear-gradient(120deg, rgba(250,241,236,.16), rgba(171,211,203,.24)), ${fotoBg('hero')}` }}>Dermatologia</span>
               </h1>
-              <p className="h-line">que <RotatingWord words={['realça', 'protege', 'respeita', 'revela']} /> a sua peleAA</p>
+              <p className="h-line">que <RotatingWord words={['realça', 'protege', 'respeita', 'revela']} /> a sua pele.</p>
               <div className="h-actions">
                 <a className="btn h-btn" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={20} aria-hidden="true" /><span>Agendar pelo WhatsApp</span></a>
                 <Link className="h-ghost" to="/tratamentos">Ver tratamentos</Link>
